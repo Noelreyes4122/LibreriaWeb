@@ -1,0 +1,129 @@
+﻿<div class="selector card">
+    <h3 class="selector-titulo">¿Cómo te sientes hoy?</h3>
+    <div class="humor-grid">
+        @foreach (var humor in humores)
+        {
+            <button class="humor-btn @(humorSeleccionado == humor.Texto ? "activo" : "")"
+                    @onclick="() => Seleccionar(humor.Texto)">
+                <span class="humor-emoji">@humor.Emoji</span>
+                <span class="humor-texto">@humor.Texto</span>
+            </button>
+        }
+    </div>
+
+    @if (!string.IsNullOrEmpty(humorSeleccionado))
+    {
+        <div class="selector-action">
+            <p class="selector-seleccionado">
+                Seleccionaste: <strong>@humorSeleccionado</strong>
+            </p>
+            <button class="btn-primary" @onclick="Recomendar">
+                🤖 Obtener Recomendación
+            </button>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public EventCallback<string> OnHumorSeleccionado { get; set; }
+
+    private string humorSeleccionado = "";
+
+    private List<(string Emoji, string Texto)> humores = new()
+    {
+        ("😊", "feliz"),
+        ("😢", "triste"),
+        ("😴", "aburrido"),
+        ("😤", "estresado"),
+        ("🤔", "reflexivo"),
+        ("😍", "enamorado"),
+        ("😎", "aventurero"),
+        ("😰", "ansioso")
+    };
+
+    private void Seleccionar(string humor)
+    {
+        humorSeleccionado = humor;
+        StateHasChanged();
+    }
+
+    private async Task Recomendar()
+    {
+        if (!string.IsNullOrEmpty(humorSeleccionado))
+        {
+            await OnHumorSeleccionado.InvokeAsync(humorSeleccionado);
+        }
+    }
+}
+
+<style>
+    .selector {
+        padding: 2rem;
+        margin: 2rem 0;
+    }
+
+    .selector-titulo {
+        font-size: 1.3rem;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 1.5rem;
+        color: var(--text-primary);
+    }
+
+    .humor-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .humor-btn {
+        background-color: var(--bg-primary);
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        padding: 1rem;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s;
+    }
+
+        .humor-btn:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .humor-btn.activo {
+            border-color: var(--accent);
+            background-color: var(--bg-card);
+        }
+
+    .humor-emoji {
+        font-size: 2rem;
+    }
+
+    .humor-texto {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        text-transform: capitalize;
+    }
+
+    .selector-action {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border);
+    }
+
+    .selector-seleccionado {
+        color: var(--text-secondary);
+    }
+
+        .selector-seleccionado strong {
+            color: var(--accent);
+            text-transform: capitalize;
+        }
+</style>

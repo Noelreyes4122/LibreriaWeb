@@ -1,0 +1,92 @@
+﻿@using LibreriaWeb.Interfaces
+@using LibreriaWeb.Models
+@inject IAutorService AutorService
+
+<div class="formulario card">
+    <h3 class="formulario-titulo">➕ Agregar Autor</h3>
+    <div class="formulario-grid">
+        <input type="text"
+               class="formulario-input"
+               placeholder="Nombre del autor"
+               @bind="nuevoAutor.Nombre" />
+        <input type="text"
+               class="formulario-input"
+               placeholder="Nacionalidad"
+               @bind="nuevoAutor.Nacionalidad" />
+        <button class="btn-primary" @onclick="GuardarAutor">
+            @(guardando ? "Guardando..." : "Guardar Autor")
+        </button>
+    </div>
+    @if (!string.IsNullOrEmpty(mensaje))
+    {
+        <p class="formulario-mensaje">@mensaje</p>
+    }
+</div>
+
+@code {
+    [Parameter] public EventCallback OnAutorCreado { get; set; }
+
+    private Autor nuevoAutor = new();
+    private bool guardando = false;
+    private string mensaje = "";
+
+    private async Task GuardarAutor()
+    {
+        if (string.IsNullOrWhiteSpace(nuevoAutor.Nombre))
+        {
+            mensaje = "⚠️ El nombre es requerido.";
+            return;
+        }
+
+        guardando = true;
+        await AutorService.CreateAutorAsync(nuevoAutor);
+        mensaje = "✅ Autor guardado exitosamente.";
+        nuevoAutor = new();
+        guardando = false;
+        await OnAutorCreado.InvokeAsync();
+    }
+}
+
+<style>
+    .formulario {
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+    }
+
+    .formulario-titulo {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        color: var(--accent);
+    }
+
+    .formulario-grid {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .formulario-input {
+        flex: 1;
+        min-width: 200px;
+        background-color: var(--bg-primary);
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        color: var(--text-primary);
+        font-size: 1rem;
+        outline: none;
+        transition: border-color 0.3s;
+    }
+
+        .formulario-input:focus {
+            border-color: var(--accent);
+        }
+
+    .formulario-mensaje {
+        margin-top: 1rem;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+</style>

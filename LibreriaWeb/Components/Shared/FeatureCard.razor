@@ -1,0 +1,61 @@
+﻿<div class="feature-card card">
+    <div class="feature-icon-wrap">
+        <i class="@Icono feature-icon"></i>
+    </div>
+    <h3 class="feature-title">@Titulo</h3>
+    <p class="feature-desc">@Descripcion</p>
+    <a href="@Link" class="btn-primary feature-btn">
+        @TextoBoton <i class="fa-solid fa-arrow-right"></i>
+    </a>
+</div>
+
+@code {
+    [Parameter] public string Icono { get; set; } = "";
+    [Parameter] public string Titulo { get; set; } = "";
+    [Parameter] public string Descripcion { get; set; } = "";
+    [Parameter] public string Link { get; set; } = "";
+    [Parameter] public string TextoBoton { get; set; } = "";
+}
+
+<style>
+    .feature-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+        padding: 1.5rem;
+    }
+
+    .feature-icon-wrap {
+        background: #f0ecff;
+        width: 50px;
+        height: 50px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .feature-icon {
+        font-size: 1.3rem;
+        color: var(--bg-dark);
+    }
+
+    .feature-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--bg-dark);
+    }
+
+    .feature-desc {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        line-height: 1.6;
+        flex: 1;
+    }
+
+    .feature-btn {
+        font-size: 0.85rem;
+        padding: 0.5rem 1.2rem;
+        text-decoration: none;
+    }
+</style>

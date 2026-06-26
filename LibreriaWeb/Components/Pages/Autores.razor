@@ -1,0 +1,84 @@
+﻿@page "/autores"
+@rendermode InteractiveServer
+@using LibreriaWeb.Interfaces
+@using LibreriaWeb.Models
+@inject IAutorService AutorService
+@inject ILogger<Autores> Logger
+
+<PageTitle>Autores — LibreríaWeb</PageTitle>
+
+<div class="autores-header">
+    <h1 class="section-title">✍️ Nuestros Autores</h1>
+    <p class="autores-subtitle">Conoce a los escritores de nuestra colección</p>
+</div>
+
+<!-- COMPONENTE FORMULARIO -->
+<FormularioAutor OnAutorCreado="CargarAutores" />
+
+<!-- COMPONENTE LISTA -->
+@if (cargando)
+{
+    <div class="loading">
+        <p>⏳ Cargando autores...</p>
+    </div>
+}
+else if (autores.Count == 0)
+{
+    <div class="loading">
+        <p>📭 No hay autores registrados.</p>
+    </div>
+}
+else
+{
+    <div class="autores-grid">
+        @foreach (var autor in autores)
+        {
+            <AutorCard Autor="autor" OnEliminar="EliminarAutor" />
+        }
+    </div>
+}
+
+@code {
+    private List<Autor> autores = new();
+    private bool cargando = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarAutores();
+    }
+
+    private async Task CargarAutores()
+    {
+        Logger.LogInformation("Cargando lista de autores");
+        cargando = true;
+        autores = await AutorService.GetAllAutoresAsync();
+        cargando = false;
+    }
+
+    private async Task EliminarAutor(int id)
+    {
+        Logger.LogInformation("Eliminando autor con ID: {id}", id);
+        await AutorService.DeleteAutorAsync(id);
+        await CargarAutores();
+    }
+}
+
+<style>
+    .autores-header {
+        text-align: center;
+        padding: 2rem 0;
+    }
+
+    .autores-subtitle {
+        color: var(--text-secondary);
+        margin-top: 0.5rem;
+        font-size: 1.1rem;
+    }
+
+    .autores-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+</style>

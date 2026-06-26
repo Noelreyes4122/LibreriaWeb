@@ -1,0 +1,495 @@
+﻿@page "/libro/{Id:int}"
+@rendermode InteractiveServer
+@using LibreriaWeb.Interfaces
+@using LibreriaWeb.Models
+@inject ILibroService LibroService
+@inject IAIService AIService
+@inject NavigationManager Nav
+@inject ILogger<DetalleLibro> Logger
+
+<PageTitle>@(libro?.Titulo ?? "Detalle") — BOOKTOPIA</PageTitle>
+
+@if (cargando)
+{
+    <div class="loading">
+        <i class="fa-solid fa-spinner fa-spin"></i>
+        <p>Cargando libro...</p>
+    </div>
+}
+else if (libro == null)
+{
+    <div class="loading">
+        <p>Libro no encontrado.</p>
+        <a href="/catalogo" class="btn-primary">Volver al Catálogo</a>
+    </div>
+}
+else
+{
+    <div class="detalle-wrapper">
+        <div class="breadcrumb">
+            <a href="/">Home</a>
+            <span>/</span>
+            <a href="/catalogo">Books</a>
+            <span>/</span>
+            <span>@libro.Titulo</span>
+        </div>
+
+        <div class="detalle-main">
+            <div class="detalle-cover">
+                <img src="@GetBookCover()"
+                     alt="@libro.Titulo"
+                     onerror="this.onerror=null; this.src='https://placehold.co/300x420/1a1060/ffffff?text=Book';" />
+            </div>
+
+            <div class="detalle-info">
+                <div class="detalle-stars">
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-regular fa-star"></i>
+                    <span class="detalle-reviews">4.0 | 73 Reviews</span>
+                </div>
+
+                <h1 class="detalle-titulo">@libro.Titulo</h1>
+                <p class="detalle-autor">By @(libro.Autor?.Nombre ?? "Desconocido")</p>
+
+                <div class="detalle-tags">
+                    <span class="tag">FICTION</span>
+                    <span class="tag tag-accent">Best Seller</span>
+                </div>
+
+                <div class="detalle-precio">$@GetPrecio()</div>
+
+                <div class="detalle-meta">
+                    <span>
+                        <i class="fa-solid fa-user"></i>
+                        @(libro.Autor?.Nombre ?? "N/A")
+                    </span>
+                    <span>
+                        <i class="fa-solid fa-calendar"></i>
+                        @libro.AnioPublicacion
+                    </span>
+                    <span>
+                        <i class="fa-solid fa-book"></i>
+                        Paperback
+                    </span>
+                </div>
+
+                <div class="detalle-actions">
+                    <button class="btn-primary">
+                        <i class="fa-solid fa-cart-shopping"></i> Add to Cart
+                    </button>
+                    <button class="btn-icon">
+                        <i class="fa-regular fa-heart"></i>
+                    </button>
+                    <button class="btn-icon">
+                        <i class="fa-solid fa-share-nodes"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="detalle-related">
+                <h3 class="related-title">RELATED BOOKS</h3>
+                @foreach (var rel in librosRelacionados)
+                {
+                    var relId = rel.Id;
+                    <div class="related-card" @onclick="() => IrALibro(relId)">
+                        <div class="related-cover">
+                            <img src="@GetCoverForLibro(rel)"
+                                 alt="@rel.Titulo"
+                                 onerror="this.style.display='none'" />
+                        </div>
+                        <div class="related-info">
+                            <p class="related-titulo">@rel.Titulo</p>
+                            <p class="related-autor">@(rel.Autor?.Nombre ?? "")</p>
+                            <p class="related-precio">$@GetPrecioForLibro(rel)</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="detalle-desc-section">
+            <div class="desc-tabs">
+                <span class="desc-tab active">Description</span>
+                <span class="desc-tab">Product</span>
+                <span class="desc-tab">Review</span>
+            </div>
+
+            <div class="desc-content">
+                @if (cargandoDesc)
+                {
+                    <div style="display:flex; align-items:center; gap:0.5rem; color:var(--text-secondary);">
+                        <i class="fa-solid fa-spinner fa-spin"></i>
+                        <span>Generando descripción con IA...</span>
+                    </div>
+                }
+                else
+                {
+                    <p class="desc-text">@descripcionIA</p>
+                }
+            </div>
+
+            <div class="desc-product">
+                <h4>Product</h4>
+                <table class="product-table">
+                    <tr>
+                        <td>Book Format</td>
+                        <td>Paperback | 436 pages</td>
+                    </tr>
+                    <tr>
+                        <td>Publication Date</td>
+                        <td>@libro.AnioPublicacion</td>
+                    </tr>
+                    <tr>
+                        <td>Author</td>
+                        <td>@(libro.Autor?.Nombre ?? "N/A")</td>
+                    </tr>
+                    <tr>
+                        <td>Nationality</td>
+                        <td>@(libro.Autor?.Nacionalidad ?? "N/A")</td>
+                    </tr>
+                    <tr>
+                        <td>Language</td>
+                        <td>Spanish</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private Libro? libro;
+    private List<Libro> librosRelacionados = new();
+    private string descripcionIA = "";
+    private bool cargando = true;
+    private bool cargandoDesc = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Logger.LogInformation("Cargando detalle libro ID: {id}", Id);
+        libro = await LibroService.GetLibroByIdAsync(Id);
+
+        if (libro != null)
+        {
+            var todos = await LibroService.GetAllLibrosAsync();
+            librosRelacionados = todos
+                .Where(l => l.Id != Id)
+                .Take(3)
+                .ToList();
+
+            descripcionIA = await AIService.GetDescripcionLibroAsync(
+                libro.Titulo,
+                libro.Autor?.Nombre ?? "Autor desconocido");
+        }
+
+        cargando = false;
+        cargandoDesc = false;
+    }
+
+    private void IrALibro(int id)
+    {
+        Nav.NavigateTo($"/libro/{id}");
+    }
+
+    private string GetBookCover()
+    {
+        var titulo = Uri.EscapeDataString(libro?.Titulo ?? "");
+        return $"https://covers.openlibrary.org/b/title/{titulo}-L.jpg";
+    }
+
+    private string GetCoverForLibro(Libro l)
+    {
+        var titulo = Uri.EscapeDataString(l.Titulo);
+        return $"https://covers.openlibrary.org/b/title/{titulo}-S.jpg";
+    }
+
+    private string GetPrecio()
+    {
+        var precio = (Id * 3.7 + 9.99) % 30 + 9.99;
+        return precio.ToString("0.00");
+    }
+
+    private string GetPrecioForLibro(Libro l)
+    {
+        var precio = (l.Id * 3.7 + 9.99) % 30 + 9.99;
+        return precio.ToString("0.00");
+    }
+}
+
+<style>
+    .detalle-wrapper {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .breadcrumb {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        margin-bottom: 2rem;
+    }
+
+        .breadcrumb a {
+            color: var(--text-secondary);
+            text-decoration: none;
+        }
+
+            .breadcrumb a:hover {
+                color: var(--accent);
+            }
+
+    .detalle-main {
+        display: grid;
+        grid-template-columns: 280px 1fr 220px;
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .detalle-cover {
+        border-radius: 12px;
+        overflow: hidden;
+        height: 380px;
+        background: linear-gradient(135deg, #1a1060, #6c4fcf);
+    }
+
+        .detalle-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .detalle-stars {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        color: #ffc107;
+        font-size: 0.85rem;
+        margin-bottom: 0.8rem;
+    }
+
+    .detalle-reviews {
+        color: var(--text-secondary);
+        font-size: 0.8rem;
+        margin-left: 0.3rem;
+    }
+
+    .detalle-titulo {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: var(--bg-dark);
+        margin-bottom: 0.5rem;
+        line-height: 1.2;
+    }
+
+    .detalle-autor {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        margin-bottom: 1rem;
+    }
+
+    .detalle-tags {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .tag {
+        background: #f0ecff;
+        color: var(--bg-dark);
+        padding: 0.3rem 0.8rem;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .tag-accent {
+        background: var(--accent);
+        color: white;
+    }
+
+    .detalle-precio {
+        font-size: 2rem;
+        font-weight: 900;
+        color: var(--accent);
+        margin-bottom: 1rem;
+    }
+
+    .detalle-meta {
+        display: flex;
+        gap: 1.5rem;
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+        .detalle-meta i {
+            color: var(--accent);
+            margin-right: 0.3rem;
+        }
+
+    .detalle-actions {
+        display: flex;
+        gap: 0.8rem;
+        align-items: center;
+    }
+
+    .btn-icon {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: var(--text-secondary);
+        font-size: 1rem;
+        transition: all 0.3s;
+    }
+
+        .btn-icon:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+    .related-title {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--bg-dark);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 1rem;
+    }
+
+    .related-card {
+        display: flex;
+        gap: 0.8rem;
+        margin-bottom: 1rem;
+        cursor: pointer;
+        padding: 0.5rem;
+        border-radius: 8px;
+        transition: background 0.3s;
+    }
+
+        .related-card:hover {
+            background: var(--bg-primary);
+        }
+
+    .related-cover {
+        width: 50px;
+        height: 65px;
+        border-radius: 6px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #1a1060, #6c4fcf);
+        flex-shrink: 0;
+    }
+
+        .related-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .related-titulo {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--bg-dark);
+        margin-bottom: 0.2rem;
+    }
+
+    .related-autor {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.2rem;
+    }
+
+    .related-precio {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--accent);
+    }
+
+    .detalle-desc-section {
+        background: white;
+        border: 0.5px solid var(--border);
+        border-radius: 16px;
+        padding: 2rem;
+    }
+
+    .desc-tabs {
+        display: flex;
+        gap: 2rem;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 1.5rem;
+    }
+
+    .desc-tab {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        padding-bottom: 0.8rem;
+        cursor: pointer;
+        transition: color 0.3s;
+    }
+
+        .desc-tab.active {
+            color: var(--accent);
+            border-bottom: 2px solid var(--accent);
+        }
+
+    .desc-text {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        line-height: 1.8;
+        margin-bottom: 2rem;
+    }
+
+    .desc-product h4 {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--bg-dark);
+        margin-bottom: 1rem;
+        margin-top: 1.5rem;
+    }
+
+    .product-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85rem;
+    }
+
+        .product-table tr {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .product-table td {
+            padding: 0.6rem 0;
+            color: var(--text-secondary);
+        }
+
+            .product-table td:first-child {
+                font-weight: 600;
+                color: var(--bg-dark);
+                width: 180px;
+            }
+
+    .loading {
+        text-align: center;
+        padding: 4rem;
+        color: var(--text-secondary);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+    }
+</style>

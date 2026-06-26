@@ -1,0 +1,167 @@
+﻿@page "/recomendador"
+@rendermode InteractiveServer
+@using LibreriaWeb.Interfaces
+@inject IAIService AIService
+@inject ILogger<Recomendador> Logger
+
+<PageTitle>Recomendador IA — BOOKTOPIA</PageTitle>
+
+<div class="recomendador-wrapper">
+    <div class="recomendador-header">
+        <p class="section-label">Inteligencia Artificial</p>
+        <h1 class="section-title">RECOMENDADOR DE LIBROS</h1>
+        <p class="recomendador-sub">
+            Dinos cómo te sientes y nuestra IA te recomienda el libro perfecto
+        </p>
+    </div>
+
+    <SelectorHumor OnHumorSeleccionado="ObtenerRecomendacion" />
+
+    @if (cargando)
+    {
+        <div class="loading-ai">
+            <i class="fa-solid fa-robot fa-bounce"></i>
+            <p>La IA está buscando el libro perfecto para ti...</p>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(recomendacion) && !cargando)
+    {
+        <div class="resultado-box">
+            <div class="resultado-header">
+                <div class="resultado-icon-wrap">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <div>
+                    <h3 class="resultado-titulo">
+                        Recomendaciones para cuando estás
+                        <span class="resultado-humor">@humor</span>
+                    </h3>
+                    <p class="resultado-sub">Seleccionadas especialmente para ti por IA</p>
+                </div>
+            </div>
+            <div class="resultado-contenido">
+                @((MarkupString)FormatearTexto(recomendacion))
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private string recomendacion = "";
+    private string humor = "";
+    private bool cargando = false;
+
+    private async Task ObtenerRecomendacion(string humorSeleccionado)
+    {
+        Logger.LogInformation("Obteniendo recomendación para humor: {humor}", humorSeleccionado);
+        humor = humorSeleccionado;
+        cargando = true;
+        recomendacion = "";
+        StateHasChanged();
+
+        recomendacion = await AIService.GetRecomendacionAsync(humor);
+        cargando = false;
+        StateHasChanged();
+    }
+
+    private string FormatearTexto(string texto)
+    {
+        if (string.IsNullOrEmpty(texto)) return "";
+        return texto
+            .Replace("\n\n", "</p><p class='parrafo'>")
+            .Replace("\n", "<br/>")
+            .Insert(0, "<p class='parrafo'>") + "</p>";
+    }
+}
+
+<style>
+    .recomendador-wrapper {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .recomendador-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .recomendador-sub {
+        color: var(--text-secondary);
+        font-size: 1rem;
+        margin-top: 0.5rem;
+    }
+
+    .loading-ai {
+        text-align: center;
+        padding: 3rem;
+        color: var(--text-secondary);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+    }
+
+        .loading-ai i {
+            font-size: 3rem;
+            color: var(--accent);
+        }
+
+    .resultado-box {
+        background: white;
+        border: 0.5px solid var(--border);
+        border-radius: 16px;
+        padding: 2rem;
+        margin-top: 2rem;
+    }
+
+    .resultado-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .resultado-icon-wrap {
+        background: #f0ecff;
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: var(--bg-dark);
+        flex-shrink: 0;
+    }
+
+    .resultado-titulo {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--bg-dark);
+    }
+
+    .resultado-humor {
+        color: var(--accent);
+        text-transform: capitalize;
+    }
+
+    .resultado-sub {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        margin-top: 0.2rem;
+    }
+
+    .resultado-contenido {
+        color: var(--text-secondary);
+        line-height: 1.8;
+        font-size: 0.95rem;
+    }
+
+    .parrafo {
+        margin-bottom: 1rem;
+    }
+</style>

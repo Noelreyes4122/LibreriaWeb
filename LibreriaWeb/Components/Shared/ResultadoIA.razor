@@ -1,0 +1,83 @@
+﻿<div class="resultado card">
+    <div class="resultado-header">
+        <i class="fa-solid fa-robot resultado-icon"></i>
+        <div>
+            <h3 class="resultado-titulo">
+                Recomendaciones para cuando estás
+                <span class="resultado-humor">@Humor</span>
+            </h3>
+            <p class="resultado-subtitulo">Seleccionadas especialmente para ti por IA</p>
+        </div>
+    </div>
+    <div class="resultado-contenido">
+        @((MarkupString)FormatearTexto(Recomendacion))
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Recomendacion { get; set; } = "";
+    [Parameter] public string Humor { get; set; } = "";
+
+    private string FormatearTexto(string texto)
+    {
+        if (string.IsNullOrEmpty(texto)) return "";
+        return texto
+            .Replace("\n\n", "</p><p class='parrafo'>")
+            .Replace("\n", "<br/>")
+            .Insert(0, "<p class='parrafo'>") + "</p>";
+    }
+}
+
+<style>
+    .resultado {
+        margin-top: 2rem;
+        padding: 2rem;
+        background: white;
+        border: 0.5px solid var(--border);
+        border-radius: 16px;
+    }
+
+    .resultado-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .resultado-icon {
+        font-size: 2rem;
+        color: var(--accent);
+        background: #f0ecff;
+        padding: 0.8rem;
+        border-radius: 12px;
+    }
+
+    .resultado-titulo {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--bg-dark);
+    }
+
+    .resultado-humor {
+        color: var(--accent);
+        text-transform: capitalize;
+    }
+
+    .resultado-subtitulo {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        margin-top: 0.2rem;
+    }
+
+    .resultado-contenido {
+        color: var(--text-secondary);
+        line-height: 1.8;
+        font-size: 0.95rem;
+    }
+
+    .parrafo {
+        margin-bottom: 1rem;
+    }
+</style>

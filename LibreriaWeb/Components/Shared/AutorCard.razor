@@ -1,0 +1,67 @@
+﻿@using LibreriaWeb.Models
+
+<div class="autor-card card">
+    <div class="autor-avatar">👤</div>
+    <div class="autor-info">
+        <h3 class="autor-nombre">@Autor.Nombre</h3>
+        <p class="autor-nacionalidad">🌍 @Autor.Nacionalidad</p>
+        <p class="autor-id">ID: @Autor.Id</p>
+    </div>
+    <button class="btn-eliminar" @onclick="() => OnEliminar.InvokeAsync(Autor.Id)">
+        🗑️
+    </button>
+</div>
+
+@code {
+    [Parameter] public Autor Autor { get; set; } = new();
+    [Parameter] public EventCallback<int> OnEliminar { get; set; }
+}
+
+<style>
+    .autor-card {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1.2rem;
+        position: relative;
+    }
+
+    .autor-avatar {
+        font-size: 2.5rem;
+    }
+
+    .autor-info {
+        flex: 1;
+    }
+
+    .autor-nombre {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .autor-nacionalidad {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        margin-top: 0.3rem;
+    }
+
+    .autor-id {
+        color: var(--accent);
+        font-size: 0.8rem;
+        margin-top: 0.2rem;
+    }
+
+    .btn-eliminar {
+        background: transparent;
+        border: none;
+        font-size: 1.2rem;
+        cursor: pointer;
+        opacity: 0.6;
+        transition: opacity 0.3s;
+    }
+
+        .btn-eliminar:hover {
+            opacity: 1;
+        }
+</style>

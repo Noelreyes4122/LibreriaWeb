@@ -1,0 +1,63 @@
+﻿@inherits LayoutComponentBase
+
+<div class="page">
+    <header class="main-header">
+        <div class="header-container">
+            <div class="logo">
+                <span class="logo-text">B<span class="logo-accent">O</span>OKTOPIA</span>
+            </div>
+            <nav class="main-nav">
+                <a href="/" class="nav-link">
+                    <i class="fa-solid fa-house"></i> Book Shop
+                </a>
+                <a href="/catalogo" class="nav-link">
+                    <i class="fa-solid fa-book"></i> Catálogo
+                </a>
+                <a href="/autores" class="nav-link">
+                    <i class="fa-solid fa-pen-nib"></i> Autores
+                </a>
+                <a href="/recomendador" class="nav-link nav-link-ai">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Recomendador IA
+                </a>
+            </nav>
+            <div class="nav-actions">
+                <button class="nav-icon-btn">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+                <button class="nav-icon-btn">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        @Body
+    </main>
+
+    <footer class="main-footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <span class="logo-text" style="color:white;">B<span class="logo-accent">O</span>KTOPIA</span>
+                <p>Tu librería digital favorita. Descubre libros increíbles y autores fascinantes con ayuda de inteligencia artificial.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Navegación</h4>
+                <a href="/"><i class="fa-solid fa-house"></i> Inicio</a>
+                <a href="/catalogo"><i class="fa-solid fa-book"></i> Catálogo</a>
+                <a href="/autores"><i class="fa-solid fa-pen-nib"></i> Autores</a>
+                <a href="/recomendador"><i class="fa-solid fa-wand-magic-sparkles"></i> Recomendador IA</a>
+            </div>
+            <div class="footer-info">
+                <h4>Proyecto</h4>
+                <p><i class="fa-solid fa-building-columns"></i> UNPHU 2026</p>
+                <p><i class="fa-solid fa-laptop-code"></i> INF-387-01 Web II</p>
+                <p><i class="fa-solid fa-user"></i> Noel Reyes</p>
+                <p><i class="fa-solid fa-user"></i> Odalmer Pimentel</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 LibreríaWeb — Desarrollado con ASP.NET Core Blazor & IA</p>
+        </div>
+    </footer>
+</div>

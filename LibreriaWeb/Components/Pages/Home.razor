@@ -1,0 +1,465 @@
+﻿@page "/"
+@rendermode InteractiveServer
+
+<PageTitle>BOOKTOPIA — Inicio</PageTitle>
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-left">
+        <span class="badge-dark">BEST SELLER</span>
+        <h1 class="hero-title">
+            WELCOME TO<br />
+            <span class="hero-accent">B<span class="hero-o">O</span>OKTOPIA</span>
+        </h1>
+        <p class="hero-sub">
+            A house to millions of digital and non-digital books from around the world
+        </p>
+        <div class="search-bar">
+            <input type="text" class="search-input"
+                   placeholder="Write Title Here..."
+                   @bind="searchTitulo" />
+            <input type="text" class="search-input"
+                   placeholder="Write Author name..."
+                   @bind="searchAutor" />
+            <a href="/catalogo" class="search-btn">
+                <i class="fa-solid fa-magnifying-glass"></i> Search
+            </a>
+        </div>
+    </div>
+    <div class="hero-right">
+        <div class="hero-book-card">
+            <div class="hero-book-cover"
+                 style="background: linear-gradient(135deg, #1a1060, #6c4fcf);">
+                <img src="https://covers.openlibrary.org/b/title/Midnight%20Market-M.jpg"
+                     alt="Midnight Market"
+                     onerror="this.style.display='none'" />
+            </div>
+            <div class="hero-book-info">
+                <span class="badge" style="font-size:0.65rem;">BEST SELLER</span>
+                <h4 class="hero-book-title">Midnight Market</h4>
+                <p class="hero-book-author">Julia Robert</p>
+                <p class="hero-book-price">$22.00</p>
+            </div>
+        </div>
+        <div class="hero-book-card">
+            <div class="hero-book-cover"
+                 style="background: linear-gradient(135deg, #c0392b, #8b0000);">
+                <img src="https://covers.openlibrary.org/b/title/Don%20Quijote-M.jpg"
+                     alt="Don Quijote"
+                     onerror="this.style.display='none'" />
+            </div>
+            <div class="hero-book-info">
+                <span class="badge" style="font-size:0.65rem; background:#1a1060;">NEW</span>
+                <h4 class="hero-book-title">Don't Kill Our Life</h4>
+                <p class="hero-book-author">Mark Sullivan</p>
+                <p class="hero-book-price">$18.00</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="categories-section">
+    <div class="section-container">
+        <div class="categories-grid">
+            @foreach (var cat in categorias)
+            {
+                <div class="cat-card @cat.Clase">
+                    <div class="cat-img-wrap">
+                        <img src="@cat.ImagenUrl" alt="@cat.Nombre"
+                             onerror="this.style.display='none'" />
+                    </div>
+                    <span class="cat-card-label">@cat.Nombre</span>
+                    <span class="cat-card-more">More →</span>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- FEATURED -->
+<section class="featured-section">
+    <div class="section-container">
+        <div class="featured-header">
+            <p class="section-label">Colección</p>
+            <h2 class="section-title">BOOKTOPIA FEATURED BOOKS</h2>
+        </div>
+        <div class="featured-grid">
+            <FeatureCard Icono="fa-solid fa-book-open"
+                         Titulo="Catálogo de Libros"
+                         Descripcion="Explora todos los libros disponibles en nuestra colección digital."
+                         Link="/catalogo"
+                         TextoBoton="Ver Libros" />
+            <FeatureCard Icono="fa-solid fa-pen-nib"
+                         Titulo="Nuestros Autores"
+                         Descripcion="Conoce a los autores detrás de cada obra de nuestra librería."
+                         Link="/autores"
+                         TextoBoton="Ver Autores" />
+            <FeatureCard Icono="fa-solid fa-wand-magic-sparkles"
+                         Titulo="Recomendador IA"
+                         Descripcion="Dinos cómo te sientes y nuestra IA te recomienda el libro perfecto."
+                         Link="/recomendador"
+                         TextoBoton="Probar IA" />
+        </div>
+    </div>
+</section>
+
+<!-- AI BANNER -->
+<section class="ai-banner-section">
+    <div class="section-container">
+        <div class="ai-banner">
+            <div class="ai-banner-left">
+                <h3 class="ai-banner-title">¿No sabes qué leer?</h3>
+                <p class="ai-banner-sub">
+                    Nuestra IA analiza tu estado de ánimo y te recomienda el libro perfecto
+                </p>
+            </div>
+            <a href="/recomendador" class="btn-primary">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Probar Recomendador IA
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter-section">
+    <div class="section-container">
+        <div class="newsletter-box">
+            <p class="newsletter-text">
+                Get the latest news and information about your favorite authors or books
+            </p>
+            <div class="newsletter-form">
+                <input type="email" class="newsletter-input"
+                       placeholder="Enter your email address" />
+                <button class="btn-primary" style="border-radius:6px;">
+                    <i class="fa-solid fa-paper-plane"></i> Sign up
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+@code {
+    private string searchTitulo = "";
+    private string searchAutor = "";
+
+    private List<CategoriaItem> categorias = new()
+    {
+        new("Best Seller", "bestseller",
+            "https://covers.openlibrary.org/b/title/Midnight%20Market-M.jpg"),
+        new("New Release", "new-release",
+            "https://covers.openlibrary.org/b/title/The%20Great%20Gatsby-M.jpg"),
+        new("Coming Soon", "coming",
+            "https://covers.openlibrary.org/b/title/Harry%20Potter-M.jpg"),
+        new("Audio Books", "audio",
+            "https://covers.openlibrary.org/b/title/Don%20Quijote-M.jpg"),
+        new("E-Books", "ebooks",
+            "https://covers.openlibrary.org/b/title/1984-M.jpg"),
+        new("Sales", "sales",
+            "https://covers.openlibrary.org/b/title/El%20Alquimista-M.jpg"),
+    };
+
+    private record CategoriaItem(string Nombre, string Clase, string ImagenUrl);
+}
+
+<style>
+    .hero {
+        background: #ffffff;
+        padding: 3rem 2rem;
+        display: flex;
+        gap: 3rem;
+        align-items: center;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .hero-left {
+        flex: 1;
+    }
+
+    .hero-title {
+        font-size: 2.8rem;
+        font-weight: 900;
+        color: var(--bg-dark);
+        line-height: 1.1;
+        margin: 1rem 0;
+        text-transform: uppercase;
+    }
+
+    .hero-accent {
+        color: var(--bg-dark);
+    }
+
+    .hero-o {
+        color: var(--accent);
+    }
+
+    .hero-sub {
+        font-size: 0.95rem;
+        color: var(--text-secondary);
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+        max-width: 380px;
+    }
+
+    .search-bar {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .search-input {
+        flex: 1;
+        min-width: 140px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 0.6rem 1rem;
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        background: #fafafa;
+        outline: none;
+    }
+
+        .search-input:focus {
+            border-color: var(--accent);
+        }
+
+    .search-btn {
+        background: var(--accent);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        padding: 0.6rem 1.5rem;
+        font-size: 0.85rem;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .hero-right {
+        flex: 0 0 280px;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .hero-book-card {
+        background: var(--bg-primary);
+        border-radius: 12px;
+        padding: 1rem;
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        border: 0.5px solid var(--border);
+    }
+
+    .hero-book-cover {
+        width: 65px;
+        height: 85px;
+        border-radius: 6px;
+        overflow: hidden;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .hero-book-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .hero-book-title {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--bg-dark);
+        margin: 0.3rem 0 0.2rem;
+    }
+
+    .hero-book-author {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.3rem;
+    }
+
+    .hero-book-price {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--accent);
+    }
+
+    .categories-section {
+        background: #ffffff;
+        padding: 2rem 0;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .section-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 2rem;
+    }
+
+    .categories-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 1rem;
+    }
+
+    .cat-card {
+        border-radius: 12px;
+        padding: 0;
+        text-align: center;
+        cursor: pointer;
+        transition: transform 0.3s;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+        .cat-card:hover {
+            transform: translateY(-3px);
+        }
+
+    .cat-img-wrap {
+        width: 100%;
+        height: 120px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .cat-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .cat-card-label {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #fff;
+        display: block;
+        padding: 0.5rem 0.3rem 0.2rem;
+    }
+
+    .cat-card-more {
+        font-size: 0.7rem;
+        color: rgba(255,255,255,0.7);
+        padding-bottom: 0.5rem;
+        display: block;
+    }
+
+    .cat-card.bestseller {
+        background: var(--accent);
+    }
+
+    .cat-card.new-release {
+        background: var(--bg-dark);
+    }
+
+    .cat-card.coming {
+        background: var(--purple);
+    }
+
+    .cat-card.audio {
+        background: #4a3a8f;
+    }
+
+    .cat-card.ebooks {
+        background: var(--bg-dark);
+    }
+
+    .cat-card.sales {
+        background: var(--accent);
+    }
+
+    .featured-section {
+        padding: 3rem 0;
+    }
+
+    .featured-header {
+        margin-bottom: 2rem;
+    }
+
+    .featured-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+    }
+
+    .ai-banner-section {
+        padding: 0 0 3rem;
+    }
+
+    .ai-banner {
+        background: var(--bg-dark);
+        border-radius: 16px;
+        padding: 2.5rem 3rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 2rem;
+    }
+
+    .ai-banner-title {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #ffffff;
+        margin-bottom: 0.5rem;
+    }
+
+    .ai-banner-sub {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+    }
+
+    .newsletter-section {
+        padding: 0 0 3rem;
+    }
+
+    .newsletter-box {
+        background: var(--bg-primary);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 2rem 3rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 2rem;
+    }
+
+    .newsletter-text {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--bg-dark);
+        max-width: 300px;
+        line-height: 1.5;
+    }
+
+    .newsletter-form {
+        display: flex;
+        gap: 0.8rem;
+        flex: 1;
+    }
+
+    .newsletter-input {
+        flex: 1;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 0.6rem 1rem;
+        font-size: 0.85rem;
+        outline: none;
+        background: white;
+    }
+
+        .newsletter-input:focus {
+            border-color: var(--accent);
+        }
+</style>
